@@ -90,6 +90,19 @@ async function harness(search = '', { companyError = false, initialEntry = null 
   return { nodes, window, history, location, requests, gates, company, click, choose, input, stock, searchStock, tick, entries }
 }
 
+test('Xueqiu quote follows the selected stock and browser history', async () => {
+  const h = await harness('?code=600000')
+  const quote = () => h.nodes.get('stock-quote')?.href
+  assert.equal(quote(), 'https://xueqiu.com/S/SH600000')
+  await h.input('stock-search', '600001')
+  await h.searchStock('600001')
+  assert.equal(quote(), 'https://xueqiu.com/S/SH600001')
+  h.history.back(); await h.tick()
+  assert.equal(quote(), 'https://xueqiu.com/S/SH600000')
+  h.history.forward(); await h.tick()
+  assert.equal(quote(), 'https://xueqiu.com/S/SH600001')
+})
+
 test('stock Back restores ranking filters, loaded rows and scroll; browser Forward restores detail', async () => {
   const h = await harness()
   await h.click('ranking-open')
