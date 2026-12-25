@@ -79,6 +79,11 @@ function backLabel(route) {
   if (route.view === 'funds') return '返回基金动向'
   return '返回上一家公司'
 }
+function syncStockQuote(stock) {
+  const link = $('stock-quote')
+  link.hidden = !/^(SH|SZ|BJ)$/.test(stock?.exchange) || !/^\d{6}$/.test(stock?.code)
+  if (!link.hidden) link.href = `https://xueqiu.com/S/${stock.exchange}${stock.code}`
+}
 function syncBack() {
   $('company-back').hidden = navigation.view !== 'company'
   $('company-back').textContent = navigation.back?.label || '返回排行榜'
@@ -115,6 +120,7 @@ async function restoreNavigation(entry) {
   if (snapshot) {
     Object.assign(state.ranking, snapshot.ranking)
     Object.assign(state, snapshot.company)
+    if (route.view === 'company') syncStockQuote(state.data?.stock)
     snapshotIds.forEach(id => {
       const value = snapshot.dom[id]
       if (!['loading', 'error-view', 'company-view', 'ranking-view', 'fund-view'].includes(id)) $(id).innerHTML = value.html
@@ -501,6 +507,7 @@ async function selectCompany(code, { navigate = true, scroll = true } = {}) {
     $('stock-industry').textContent = stock.industry || '未分类'
     $('stock-name').textContent = stock.name
     $('stock-code').textContent = stock.secucode
+    syncStockQuote(stock)
     $('stock-listing').textContent = stock.listing_date ? '上市 ' + String(stock.listing_date) : ''
     $('latest-period').textContent = latest.period_name || latest.period || '—'
     $('latest-notice').textContent = latest.notice_date ? '披露 ' + String(latest.notice_date) : '披露日期未知'
